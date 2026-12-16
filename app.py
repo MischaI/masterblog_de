@@ -1,12 +1,44 @@
-from flask import Flask
+import json
+import os
+from flask import Flask, request, render_template, redirect, url_for
 
 app = Flask(__name__)
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+JSON_PATH = os.path.join(BASE_DIR, "data", "blogs.json")
 
-@app.route('/')
-def hello_world():
-    return 'Hello, World!'
+@app.route("/")
+def index():
+    with open(JSON_PATH, "r", encoding="utf-8") as datei:
+        blog_posts = json.load(datei)
 
+    return render_template("index.html", posts=blog_posts)
 
-if __name__ == '__main__':
-    app.run(host="0.0.0.0", port=5000, debug=True)
+@app.route('/add', methods=['GET', 'POST'])
+def add():
+    if request.method == 'POST':
+        # 1. Bestehende Blogposts aus der JSON-Datei laden
+        with open(JSON_PATH, "r", encoding="utf-8") as datei:
+            blog_posts = json.load(datei)
+
+        # 2. Neue ID berechnen (höchste vorhandene ID + 1, falls Liste nicht leer)
+        neue_id = max([post["id"] for post in blog_posts], default=0) + 1
+
+        # 3. Neuen Beitrag aus den Formulardaten zusammenbauen
+        neuer_post = {
+            "id": neue_id,
+            "author": request.form.get("author"),
+            "title": request.form.get("title"),
+            "content": request.form.get("content")
+        }
+
+        # 4. Zur Liste hinzufügen und zurück in die JSON-Datei schreiben
+        blog_posts.append(neuer_post)
+        with open(JSON_PATH, "w", encoding="utf-8") as datei:
+            json.dump(blog_posts, datei, indent=2, ensure_ascii=False)
+        return redirect(url_for('index'))
+
+    return render_template('add.html')
+
+if __name__ == "__main__":
+    app.run(debug=True)

@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "author": "John Doe",
+    "title": "First Post",
+    "content": "This is my first post."
+  },
+  {
+    "id": 2,
+    "author": "Jane Doe",
+    "title": "Second Post",
+    "content": "This is another post."
+  },
+  {
+    "id": 3,
+    "author": "Test Autor 1",
+    "title": "Title test 1",
+    "content": "content test 1"
+  },
+  {
+    "id": 4,
+    "author": "Test Autor 1",
+    "title": "Title test 1",
+    "content": "content test 1"
+  },
+  {
+    "id": 5,
+    "author": "Test Autor 2",
+    "title": "Title test 2",
+    "content": "content test 2"
+  }
+]
