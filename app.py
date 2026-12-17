@@ -40,5 +40,20 @@ def add():
 
     return render_template('add.html')
 
+@app.route('/delete/<int:post_id>')
+def delete(post_id):
+    # 1. Bestehende Blogposts aus der JSON-Datei laden
+    with open(JSON_PATH, "r", encoding="utf-8") as datei:
+        blog_posts = json.load(datei)
+
+    # 2. Neue Dictionary wird erstellt, wo die übergebene id nicht mehr vorhanden
+    blog_posts = [post for post in blog_posts if post["id"] != post_id]
+
+    # 3. Zurück in die JSON-Datei schreiben
+    with open(JSON_PATH, "w", encoding="utf-8") as datei:
+        json.dump(blog_posts, datei, indent=2, ensure_ascii=False)
+
+    return redirect(url_for('index'))
+
 if __name__ == "__main__":
     app.run(debug=True)
