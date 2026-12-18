@@ -29,7 +29,8 @@ def add():
             "id": neue_id,
             "author": request.form.get("author"),
             "title": request.form.get("title"),
-            "content": request.form.get("content")
+            "content": request.form.get("content"),
+            "likes": 0
         }
 
         # 4. Zur Liste hinzufügen und zurück in die JSON-Datei schreiben
@@ -88,6 +89,28 @@ def update(post_id):
     # Else, it's a GET request
     # So display the update.html page
     return render_template('update.html', post=post)
+
+
+@app.route('/like/<int:post_id>')
+def like(post_id):
+    post = fetch_post_by_id(post_id)
+    if post is None:
+        return "Post not found", 404
+
+    with open(JSON_PATH, "r", encoding="utf-8") as datei:
+        blog_posts = json.load(datei)
+
+    for item in blog_posts:
+        if item["id"] == post_id:
+            item["likes"] = item.get("likes", 0) + 1
+            break
+
+    with open(JSON_PATH, "w", encoding="utf-8") as datei:
+        json.dump(blog_posts, datei, indent=2, ensure_ascii=False)
+
+    # Springt nach dem Redirect direkt wieder zum gelikten Post
+    return redirect(url_for('index', _anchor=f"post-{post_id}"))
+
 
 if __name__ == "__main__":
     app.run(debug=True)
