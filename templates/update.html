@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update Post - My Flask Blog</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Edit a Blog Post</h1>
+    <form action="{{ url_for('update', post_id=post.id) }}" method="POST">
+        <div>
+            <label for="author">Author:</label><br>
+            <input type="text" id="author" name="author" value="{{ post.author }}" required>
+        </div>
+        <br>
+        <div>
+            <label for="title">Title:</label><br>
+            <input type="text" id="title" name="title" value="{{ post.title }}" required>
+        </div>
+        <br>
+        <div>
+            <label for="content">Content:</label><br>
+            <textarea id="content" name="content" rows="5" required>{{ post.content }}</textarea>
+        </div>
+        <br>
+        <button type="submit">Update Post</button>
+    </form>
+
+    <p><a href="{{ url_for('index') }}">Back to Home</a></p>
+</body>
+</html>

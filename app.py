@@ -55,5 +55,39 @@ def delete(post_id):
 
     return redirect(url_for('index'))
 
+
+def fetch_post_by_id(post_id):
+    with open(JSON_PATH, "r", encoding="utf-8") as datei:
+        blog_posts = json.load(datei)
+        return next((post for post in blog_posts if post["id"] == post_id), None)
+
+
+@app.route('/update/<int:post_id>', methods=['GET', 'POST'])
+def update(post_id):
+    # Fetch the blog posts from the JSON file
+    post = fetch_post_by_id(post_id)
+    if post is None:
+        # Post not found
+        return "Post not found", 404
+
+    if request.method == 'POST':
+        with open(JSON_PATH, "r", encoding="utf-8") as datei:
+            blog_posts = json.load(datei)
+
+        for item in blog_posts:
+            if item["id"] == post_id:
+                item["author"] = request.form.get("author")
+                item["title"] = request.form.get("title")
+                item["content"] = request.form.get("content")
+                break
+
+        with open(JSON_PATH, "w", encoding="utf-8") as datei:
+            json.dump(blog_posts, datei, indent=2, ensure_ascii=False)
+        return redirect(url_for('index'))
+
+    # Else, it's a GET request
+    # So display the update.html page
+    return render_template('update.html', post=post)
+
 if __name__ == "__main__":
     app.run(debug=True)
